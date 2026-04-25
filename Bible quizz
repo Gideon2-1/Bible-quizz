@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Bible Quiz Game</title>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: linear-gradient(to right, #74ebd5, #ACB6E5);
+      color: #333;
+    }
+    .quiz-box {
+      background: white;
+      padding: 20px;
+      margin: 50px auto;
+      width: 350px;
+      border-radius: 15px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    }
+    button {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #4CAF50;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #45a049;
+    }
+    #timer {
+      font-weight: bold;
+      color: red;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="quiz-box">
+  <h2>📖 Bible Quiz Game</h2>
+  <p id="timer">Time: 10</p>
+  <p id="question"></p>
+  <div id="options"></div>
+  <p id="result"></p>
+</div>
+
+<!-- Sounds -->
+<audio id="correctSound" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio>
+<audio id="wrongSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+<audio id="timeoutSound" src="https://www.soundjay.com/misc/sounds/fail-buzzer-02.mp3"></audio>
+
+<script>
+const quiz = [
+{q:"Who built the ark?", o:["Moses","Noah","Abraham"], a:1},
+{q:"Who was swallowed by a big fish?", o:["Jonah","David","Peter"], a:0},
+{q:"Who killed Goliath?", o:["Saul","David","Solomon"], a:1},
+{q:"First book of the Bible?", o:["Exodus","Genesis","Matthew"], a:1},
+{q:"Who led Israelites out of Egypt?", o:["Moses","Aaron","Joshua"], a:0},
+{q:"Where was Jesus born?", o:["Nazareth","Bethlehem","Jerusalem"], a:1},
+{q:"Who betrayed Jesus?", o:["Peter","Judas","John"], a:1},
+{q:"Number of disciples?", o:["10","12","14"], a:1},
+{q:"Who was the strongest man?", o:["David","Samson","Saul"], a:1},
+{q:"Who interpreted dreams in Egypt?", o:["Joseph","Jacob","Moses"], a:0},
+{q:"Who walked on water with Jesus?", o:["Peter","James","Paul"], a:0},
+{q:"Last book of Bible?", o:["Revelation","Jude","Acts"], a:0},
+{q:"Who was thrown into lion’s den?", o:["Daniel","Elijah","Isaiah"], a:0},
+{q:"Who built the temple?", o:["David","Solomon","Saul"], a:1},
+{q:"Who denied Jesus 3 times?", o:["Peter","John","Andrew"], a:0},
+{q:"What did God create first?", o:["Light","Man","Animals"], a:0},
+{q:"Who was Adam’s wife?", o:["Sarah","Eve","Mary"], a:1},
+{q:"Who parted the Red Sea?", o:["Moses","Joshua","Aaron"], a:0},
+{q:"Who saw the burning bush?", o:["Elijah","Moses","Isaiah"], a:1},
+{q:"Who was Jesus’ mother?", o:["Mary","Martha","Elizabeth"], a:0}
+];
+
+let current = 0;
+let score = 0;
+let time = 10;
+let timer;
+
+function loadQuestion() {
+  clearInterval(timer);
+  time = 10;
+  document.getElementById("timer").innerText = "Time: " + time;
+
+  let q = quiz[current];
+  document.getElementById("question").innerText = q.q;
+
+  let optionsHTML = "";
+  q.o.forEach((opt, i) => {
+    optionsHTML += `<button onclick="checkAnswer(${i})">${opt}</button>`;
+  });
+
+  document.getElementById("options").innerHTML = optionsHTML;
+
+  timer = setInterval(countdown, 1000);
+}
+
+function countdown() {
+  time--;
+  document.getElementById("timer").innerText = "Time: " + time;
+
+  if (time === 0) {
+    clearInterval(timer);
+    document.getElementById("timeoutSound").play();
+    nextQuestion();
+  }
+}
+
+function checkAnswer(choice) {
+  clearInterval(timer);
+
+  if (choice === quiz[current].a) {
+    score++;
+    document.getElementById("correctSound").play();
+    document.getElementById("result").innerText = "✅ Correct!";
+  } else {
+    document.getElementById("wrongSound").play();
+    document.getElementById("result").innerText = "❌ Wrong!";
+  }
+
+  setTimeout(nextQuestion, 1000);
+}
+
+function nextQuestion() {
+  current++;
+  document.getElementById("result").innerText = "";
+
+  if (current < quiz.length) {
+    loadQuestion();
+  } else {
+    document.getElementById("question").innerHTML =
+      "🎉 Game Over! Score: " + score + "/" + quiz.length;
+
+    document.getElementById("options").innerHTML =
+      '<a href="https://www.bible.com" target="_blank">📖 Play more on Bible.com</a>';
+  }
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
